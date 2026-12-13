@@ -26,7 +26,7 @@ const topics = (tags: string[]) => tags.filter((t) => t.trim() && t !== 'blog');
     <ul class="item-list">
       {items.map(({ post, i }) => (
         <li style={`--i: ${i}`}>
-          <a class="item-link" href={`/blog/${post.id}`}>
+          <a class="item-link" href={`/blog/${post.data.slug ?? post.id}`}>
             <span class="item-title">{post.data.title}</span>
             {post.data.date && (
               <time datetime={post.data.date.toISOString()}>

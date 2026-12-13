@@ -6,13 +6,18 @@ import TableOfContents from '../../components/surface/TableOfContents.astro';
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog', ({ data }) => !data.draft);
-  return posts.map((post) => ({
-    params: { slug: post.id },
-    props: { post },
-  }));
+  return posts.flatMap((post) => {
+    const slug = post.data.slug ?? post.id;
+    const page = { params: { slug }, props: { post, movedTo: undefined as string | undefined } };
+    // A post with a slug of its own keeps its filename address, which sends the reader on
+    // (wikilinks and old links point there)
+    if (slug === post.id) return [page];
+    return [page, { params: { slug: post.id }, props: { post, movedTo: `/blog/${slug}/` } }];
+  });
 }
 
-const { post } = Astro.props;
+const { post, movedTo } = Astro.props;
+if (movedTo) return Astro.redirect(movedTo);
 const { Content, headings } = await render(post);
 ---
 

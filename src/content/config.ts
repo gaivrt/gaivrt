@@ -13,6 +13,8 @@ const blog = defineCollection({
       z.array(z.string()),
     ).default([]),
     draft: z.boolean().default(false),
+    // Short address: /blog/<slug>/ instead of the filename. One that would not make a path is ignored
+    slug: z.string().regex(/^[\w-]+$/).optional().catch(undefined),
   }),
 });
 

@@ -76,6 +76,7 @@ Canvas 2D particle text engine for the entrance page:
 - Custom remark plugins in `src/plugins/`: wikilinks (`[[link]]`), callouts (`> [!type]`), mark highlights, video embeds
 - Rehype plugins: slug, autolink headings, KaTeX math
 - `src/content/config.ts` defines Zod schemas for `blog` and `thoughts` collections
+- A blog post's address is its filename (`/blog/<filename>/`) unless its frontmatter sets `slug` (letters, digits, `-`, `_`): then it is `/blog/<slug>/`, and the filename address redirects there (wikilinks still point at the filename)
 - `r2-loader.ts` is a custom Astro Content Loader: checks R2 env vars → S3 or local fallback, cleans Obsidian/Typora markdown artifacts (zero-width spaces, non-breaking spaces, single-$ math normalization), supports `HTTPS_PROXY`
 - `thoughts` collection: local to the repo (`src/content/thoughts/`, Astro `glob` loader, not R2: a note saved in the vault folder would be published). Short fragments reached only through the wine, one sentence per paragraph; `title` is what the wine shows (falls back to the id) and must fit a margin (16 full-width characters)
 - Every line in `lines.ts` and every fragment is the author's own words from his notes, cut but never reworded. Do not write new ones for him
