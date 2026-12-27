@@ -91,7 +91,7 @@ void main() {
 // Each place holds four lines, one under another (r, g, b, a of uText): the longer wine
 // has stood on the middle of a place (box: x0, y0, x1, y1), the deeper the one that shows.
 export const show = `uniform sampler2D uD, uText, uV, uSoak; uniform vec2 t; uniform vec3 depth; uniform vec4 box[8]; uniform float dark, dry, zoom, calm, shift;
-const float WEAVE = 0.07;   // how plainly the paper's weave shows (0-1)
+const float WEAVE = 0.0;   // Clear paper. The grain within the pigment is independent.
 // Integer hash: the usual fract(sin()) one leaves a regular weave on some GPUs
 float hash(vec2 p) {
   uint h = uint(p.x) * 374761393u + uint(p.y) * 668265263u;
@@ -105,8 +105,7 @@ float linen(vec2 p) {
     : sin(f.x * 3.1416) * (0.55 + 0.45 * hash(vec2(id.x, 13.0)));
   return 0.75 * thread + 0.25 * hash(p); }
 void main() {
-  // Everything here lies under the water, which carries the sight of it a little way along
-  // with the flow, the same way it does the page's text. Slow water far from the pointer does not.
+  // Only the wine and its stain follow the water. The wax lettering stays on the paper.
   vec2 w = texture(uV, (v - 0.5) / zoom + 0.5).xy;
   float m = length(w);
   w *= m / (m * m + calm * calm) * shift;
@@ -117,9 +116,9 @@ void main() {
   float gy = texture(uD, u + vec2(0.0, t.y)).r + texture(uD, u + vec2(0.0, t.y)).g - texture(uD, u - vec2(0.0, t.y)).r - texture(uD, u - vec2(0.0, t.y)).g;
   float edge = min(1.0, length(vec2(gx, gy)) * 4.0);            // pigment gathers at the rim
   float grain = linen(gl_FragCoord.xy);
-  vec4 lines = texture(uText, u);
+  vec4 lines = texture(uText, v);
   float stood = 0.0;
-  for (int i = 0; i < 8; i++) if (all(greaterThan(u, box[i].xy)) && all(lessThan(u, box[i].zw))) stood = textureLod(uSoak, 0.5 * (box[i].xy + box[i].zw), 0.0).r;
+  for (int i = 0; i < 8; i++) if (all(greaterThan(v, box[i].xy)) && all(lessThan(v, box[i].zw))) stood = textureLod(uSoak, 0.5 * (box[i].xy + box[i].zw), 0.0).r;
   vec3 sunk = smoothstep(depth, depth + 3.0, vec3(stood));
   float text = mix(mix(mix(lines.r, lines.g, sunk.x), lines.b, sunk.y), lines.a, sunk.z) * smoothstep(0.05, 0.5, dens);
   if (dark > 0.5) {

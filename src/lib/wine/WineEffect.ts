@@ -1,6 +1,5 @@
 /**
- * The page lies under a sheet of water. The water is clear, so it shows only in how it
- * bends what is under it: the page's text, the weave of the paper, a dried stain.
+ * The water is clear. With page refraction and the paper weave off, only wine reveals it.
  * Now and then wine wells up into it, spreads, curls, and dries into a stain. Hidden lines
  * show only where the wine has stained the paper, and deeper ones where it has stood long.
  * Where it stands, what was printed on the page soaks away, links and all. Once wine has come,
@@ -461,6 +460,7 @@ export class WineEffect {
   };
 
   private move = (e: PointerEvent): void => {
+    if (!this.poured && !this.lens) return;   // No visible motion before the first pour.
     const [x, y] = this.at(e);
     if (this.held) [this.held.x, this.held.y] = [x, y];
     if (this.last) {

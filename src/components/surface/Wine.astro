@@ -1,10 +1,8 @@
 ---
 /**
- * Wine — every surface page lies under clear water, which the pointer stirs.
- * Now and then, on the homepage, wine seeps up into it and brings out hidden lines: deeper
+ * On occasional homepage visits, wine seeps into clear water and brings out hidden lines: deeper
  * ones the longer it stands, and under those the titles of the thoughts, which lead to them.
- * A touch screen has no pointer to stir clear water with, so there only the wine comes.
- * Wine lies on the page and scrolls with it; clear water only fills the window.
+ * The pointer stirs the wine while the type stays fixed on the paper.
  * Back doors: `/#wine` brings the wine at once, whatever the conditions. `/#deep` does too,
  * and there it soaks in twelve times as fast, so one press brings out every layer.
  */
@@ -59,25 +57,24 @@ const thoughts = Astro.url.pathname === '/'
     const page = document.querySelector<HTMLElement>('.surface:not(.liuyao-page) main');
     if (!page) return;
     if (!forced && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const pours = forced || chosen();   // decided now: the entrance may be gone by the time the code arrives
+    if (!forced && !chosen()) return;
     const touch = matchMedia('(pointer: coarse)').matches;
-    if (touch && !pours) return;
 
     const leaving = new AbortController();
     document.addEventListener('astro:before-swap', () => leaving.abort(), { once: true });
-    const [{ WineEffect }, { lines, links }] = await Promise.all([import('../../lib/wine/WineEffect'), pours ? hidden() : { lines: [], links: [] }]);
+    const [{ WineEffect }, { lines, links }] = await Promise.all([import('../../lib/wine/WineEffect'), hidden()]);
     if (leaving.signal.aborted) return;
 
     const canvas = document.createElement('canvas');
     canvas.className = 'wine';
-    (pours ? page.closest('.surface')! : document.body).append(canvas);
+    const surface = page.closest('.surface')!;
+    surface.append(canvas);
     let wine: InstanceType<typeof WineEffect>;
-    try { wine = new WineEffect(canvas, lines, page, !touch); } catch { canvas.remove(); return; }
+    try { wine = new WineEffect(canvas, lines, page, false); } catch { canvas.remove(); return; }
     canvas.before(wine.veil);
     if (forced && location.hash === '#deep') wine.haste = 12;
     // Once wine has come a press pours. It should not also drag a link or a picture away,
     // nor, on a touch screen, open a link's menu
-    const surface = canvas.parentElement!;
     const pouring = (e: Event) => { if (surface.classList.contains('wine-poured')) e.preventDefault(); };
     addEventListener('dragstart', pouring, { signal: leaving.signal });
     if (touch) addEventListener('contextmenu', pouring, { signal: leaving.signal });
@@ -92,7 +89,6 @@ const thoughts = Astro.url.pathname === '/'
       setTimeout(() => navigate(links[place]!), SINK);
     };
     leaving.signal.addEventListener('abort', () => { wine.dispose(); canvas.remove(); wine.veil.remove(); });
-    if (!pours) return;
 
     // It comes once the visitor has been still for a while
     const still = new AbortController();
