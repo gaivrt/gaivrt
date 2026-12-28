@@ -25,7 +25,21 @@ export async function onRequest({request}) {
   if (!chunk && !/^(?:en\/index\.html|(?:runtime\/)?[\w-]+\.(?:html|css|js|svg|txt|xml|json|wasm))$/.test(path)) {
     return new Response(null,{status:404})
   }
-  const upstream = await fetch(origin+path,{method:request.method,redirect:'manual'})
+  const sources = [origin, origin.replace('/website-dist/', '/refs/heads/website-dist/')]
+  // Only immutable, browser-verified model chunks can use the CDN mirror.
+  if (chunk) sources.unshift('https://cdn.jsdelivr.net/gh/gaivrt/voxpill@website-dist/')
+  let upstream
+  for (const base of sources) {
+    try {
+      upstream = await fetch(base+path,{
+        method:request.method, redirect:'manual',
+        cf:{cacheEverything:true,cacheTtlByStatus:{'200-299':chunk?2592000:60,'400-599':0}},
+      })
+      if (upstream.ok) break
+      await upstream.body?.cancel()
+    } catch { upstream = null }
+  }
+  if (!upstream) return new Response(null,{status:502})
   if (!upstream.ok) return new Response(null,{status:upstream.status===404?404:502})
   const headers = {
     'Content-Type': chunk ? 'application/octet-stream' : types[path.split('.').pop()],
