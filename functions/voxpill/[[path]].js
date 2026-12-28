@@ -25,7 +25,7 @@ export async function onRequest({request}) {
   if (!chunk && !/^(?:en\/index\.html|(?:runtime\/)?[\w-]+\.(?:html|css|js|svg|txt|xml|json|wasm))$/.test(path)) {
     return new Response(null,{status:404})
   }
-  const upstream = await fetch(origin+path,{method:request.method,redirect:'error'})
+  const upstream = await fetch(origin+path,{method:request.method,redirect:'manual'})
   if (!upstream.ok) return new Response(null,{status:upstream.status===404?404:502})
   const headers = {
     'Content-Type': chunk ? 'application/octet-stream' : types[path.split('.').pop()],
