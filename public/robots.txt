@@ -1,5 +1,6 @@
 User-agent: Baiduspider
 Allow: /voxpill/
+Allow: /baidu_verify_codeva-LeQtLOOuz6.html$
 Disallow: /
 
 Sitemap: https://gaivrt.com/voxpill/sitemap.xml
